@@ -5,6 +5,7 @@
 \usepackage{cite}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{url}
 
 \newcommand{\vect}[1]{\mathbf{#1}}
 \newcommand{\mat}[1]{\mathbf{#1}}
@@ -517,8 +518,7 @@ uncertain regions. A surrogate sparse-DD harness confirms the mechanism:
 with $\tau=0.24$, 33.9\% mean inactive DD computation at 0.28~dB mean NMSE loss
 relative to fixed 5-step DDIM. The full implementation---comprising a
 complex-valued UNet backbone, DDIM sampler, LS/MMSE/Raviteja2019/ChannelNet
-baselines, and the proposed adaptive inference module---is publicly available.\footnote{Source
-code: \texttt{https://github.com/zhaoshengyuan/Adaptive-DD-Inference-otfs}}
+baselines, and the proposed adaptive inference module---is publicly available.\footnote{Code: \url{https://github.com/zhaoshengyuan/Adaptive-DD-Inference-otfs}}
 The final checkpoint experiments on DeepMIMO are in progress;
 submission requires achieving a Pareto point with 30--40\% inactive tiles
 and less than 0.3~dB NMSE loss against the fixed-step DDIM baseline, with
