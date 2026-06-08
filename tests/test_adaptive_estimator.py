@@ -3,7 +3,7 @@
 
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'diffusion_model'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'baseline', 'diffusion_model'))
 
 import torch
 import numpy as np
@@ -19,7 +19,7 @@ class TestEstimatorSmoke:
         import os
 
         ckpt = os.path.join(
-            os.path.dirname(__file__), '..', 'data', 'models', 'best_model.pth')
+            os.path.dirname(__file__), '..', 'baseline', 'data', 'models', 'best_model.pth')
         if not os.path.exists(ckpt):
             import pytest
             pytest.skip(f"Checkpoint not found: {ckpt}")
@@ -37,7 +37,7 @@ class TestEstimatorSmoke:
         import os
 
         ckpt = os.path.join(
-            os.path.dirname(__file__), '..', 'data', 'models', 'best_model.pth')
+            os.path.dirname(__file__), '..', 'baseline', 'data', 'models', 'best_model.pth')
         if not os.path.exists(ckpt):
             import pytest
             pytest.skip(f"Checkpoint not found: {ckpt}")
@@ -68,7 +68,7 @@ class TestEstimatorSmoke:
         import os
 
         ckpt = os.path.join(
-            os.path.dirname(__file__), '..', 'data', 'models', 'best_model.pth')
+            os.path.dirname(__file__), '..', 'baseline', 'data', 'models', 'best_model.pth')
         if not os.path.exists(ckpt):
             import pytest
             pytest.skip(f"Checkpoint not found: {ckpt}")

@@ -254,6 +254,30 @@ def compute_cosine_similarity(H_est: torch.Tensor, H_true: torch.Tensor) -> torc
     return cos_sim
 
 
+class Raviteja2019Estimator(BaselineEstimator):
+    """
+    OTFS 嵌入式导频阈值检测信道估计 (Raviteja et al., IEEE TVT 2019)
+
+    原理：DD 域信道是稀疏的。在 LS 估计基础上，用硬阈值
+    (3σ) 滤除噪声 bin，仅保留有实际路径能量的 DD bin。
+    """
+
+    def __init__(self, threshold_sigma: float = 3.0):
+        super().__init__(name="Raviteja2019")
+        self.threshold_sigma = threshold_sigma
+
+    def estimate(self, H_ls: torch.Tensor, snr_db: Optional[float] = None) -> torch.Tensor:
+        if snr_db is None:
+            snr_db = 10.0
+
+        snr_linear = 10.0 ** (snr_db / 10.0)
+        noise_std = (1.0 / max(snr_linear, 1e-10)) ** 0.5
+        threshold = self.threshold_sigma * noise_std
+
+        mask = torch.abs(H_ls) >= threshold
+        return H_ls * mask.float()
+
+
 # 测试代码
 if __name__ == "__main__":
     print("\n" + "="*80)

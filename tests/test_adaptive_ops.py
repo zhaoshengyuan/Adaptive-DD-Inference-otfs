@@ -3,7 +3,7 @@
 
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'diffusion_model'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'baseline', 'diffusion_model'))
 
 
 class TestAdaptiveConfig:

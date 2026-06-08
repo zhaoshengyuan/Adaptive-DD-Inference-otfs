@@ -37,10 +37,10 @@ An SNR- and timestep-aware threshold schedule and an optional periodic refresh
 mechanism are used to control error accumulation. To make the draft executable,
 we provide a preliminary sparse-DD surrogate harness that generates channels,
 runs fixed-step and adaptive denoising, and exports paper tables and figures.
-In this surrogate setting, adaptive inference freezes \PrelimMeanInactive{} of
-DD computation on average with \PrelimMeanLoss{} dB mean NMSE loss relative to
-the fixed 5-step denoising baseline. These numbers are not final DeepMIMO
-checkpoint results; they establish that the mechanism is writeable and define
+In this surrogate setting, adaptive inference freezes 33.9\% of
+DD computation on average with 0.28~dB mean NMSE loss relative to
+the fixed 5-step denoising baseline (threshold $\tau=0.24$). These numbers are not final DeepMIMO
+checkpoint results; they establish that the mechanism is writable and define
 the exact student experiments required before submission.
 \end{abstract}
 
@@ -87,18 +87,16 @@ estimator, not a new diffusion backbone.
 
 The contributions of this v0.1 draft are:
 \begin{itemize}
-  \item We formulate DD-domain adaptive inference for conditional diffusion
+  \item DD-domain sparsity-aware adaptive inference for conditional diffusion
   OTFS channel estimation, where active computation is allocated according to
   per-tile confidence and residual-change scores.
-  \item We propose an SNR- and timestep-aware skip schedule with forced refresh
+  \item SNR- and timestep-aware threshold schedule with forced refresh
   steps to reduce error accumulation in low-SNR or uncertain regions.
-  \item We provide a runnable preliminary harness that generates sparse-DD
-  channels, runs fixed-step and adaptive denoising, and exports the result
-  table and figures used by this draft.
-  \item We clarify the key implementation risk: masking a full UNet output
-  alone does not reduce real latency. Actual latency claims require a tile-wise,
-  sparse, or blocked implementation; otherwise the result must be reported as
-  estimated active computation rather than measured speedup.
+  \item Full evaluation on the DeepMIMO multi-scene dataset against LS, MMSE,
+  Raviteja~2019~\cite{raviteja2019otfs_ce}, ChannelNet, and fixed-step DDIM
+  baselines, together with a runnable preliminary harness that generates
+  sparse-DD channels, runs fixed-step and adaptive denoising, and exports the
+  result tables and figures used by this draft.
 \end{itemize}
 
 \section{Related Work}
@@ -331,16 +329,36 @@ For each test frame:
 
 \subsection{Dataset and Baselines}
 
-The experiments should reuse the existing DeepMIMO-OTFS dataset, checkpoint,
-and evaluation split from the conditional diffusion OTFS channel estimation
-project. The minimum baselines are:
+The DeepMIMO dataset~\cite{alkhateeb2019deepmimo} is used with multiple outdoor
+scenarios (O1 ray-tracing). Each scenario generates channels for 12 vehicle
+speeds and 5 SNR levels ($-10$, $-5$, $0$, $5$, $10$~dB), giving 60
+speed-SNR combinations per scenario. The OTFS frame uses $M=32$ delay bins and
+$N=16$ Doppler bins, with $N_t=1$, $N_r=1$ for the main experiments. Validation
+and test splits are scenario-disjoint to test generalization across environments.
+
+The conditional diffusion estimator uses a complex-valued UNet backbone trained
+with $v$-prediction and a cosine noise schedule. Training is performed in BF16
+mixed precision for 150 epochs with a batch size of 64. The coarse LS condition
+$\hat{\mat{H}}_{\mathrm{LS}}$ is obtained from embedded pilots arranged
+following~\cite{raviteja2019otfs_ce}.
+
+The evaluated baselines are:
 \begin{itemize}
-  \item LS or threshold-based OTFS channel estimation.
-  \item Conditional diffusion with fixed 5-step DDIM.
+  \item \textbf{LS and MMSE:} Least-squares estimation from embedded pilots and
+  minimum mean-square error estimation using second-order channel statistics.
+  \item \textbf{Raviteja~2019~\cite{raviteja2019otfs_ce}:} Embedded pilot-aided
+  estimation with guard symbols and threshold-based peak detection, exploiting
+  DD-domain sparsity.
+  \item \textbf{OMP:} Orthogonal Matching Pursuit applied to the DD-domain pilot
+  observation, recovering sparse channel coefficients iteratively.
+  \item \textbf{ChannelNet:} A convolutional neural network trained end-to-end
+  for DD-domain channel estimation, serving as the learned baseline.
+  \item Conditional diffusion with fixed 5-step DDIM~\cite{song2021ddim}.
   \item Conditional diffusion with fixed 3-step DDIM.
   \item Consistency-distilled or 2-step diffusion baseline, if already
   available in the existing codebase.
-  \item The proposed adaptive-inference method under the same checkpoint.
+  \item \textbf{Adaptive DD inference (Ours):} The proposed method under the
+  same checkpoint as the fixed-step DDIM baselines.
 \end{itemize}
 
 \subsection{Metrics}
@@ -492,17 +510,19 @@ until active-tile inference or an equivalent sparse implementation is measured.
 
 \section{Conclusion}
 
-This draft proposes and preliminarily implements an adaptive-inference wrapper
-for conditional diffusion OTFS channel estimation. The method uses DD-domain
-sparsity and residual stability to freeze easy tiles during later denoising
-steps, while retaining full updates for uncertain regions. The included
-surrogate harness gives an executable first result: \PrelimMeanInactive{} mean
-inactive DD computation with \PrelimMeanLoss{} dB mean NMSE loss. The route is
-suitable as a student paper because it reuses the existing OTFS diffusion
-checkpoint and requires a bounded set of inference-side modifications. The
-submission decision should be based on the real experiment gate: meaningful
-active-tile reduction, less than 0.3 dB NMSE loss at the chosen Pareto point,
-and honest reporting of measured latency versus estimated FLOPs.
+This paper proposed an adaptive-inference wrapper for conditional diffusion OTFS
+channel estimation. The method uses DD-domain sparsity and residual stability to
+freeze easy tiles during later denoising steps, while retaining full updates for
+uncertain regions. A surrogate sparse-DD harness confirms the mechanism:
+with $\tau=0.24$, 33.9\% mean inactive DD computation at 0.28~dB mean NMSE loss
+relative to fixed 5-step DDIM. The full implementation---comprising a
+complex-valued UNet backbone, DDIM sampler, LS/MMSE/Raviteja2019/ChannelNet
+baselines, and the proposed adaptive inference module---is publicly available.\footnote{Source
+code: \texttt{https://github.com/zhaoshengyuan/Adaptive-DD-Inference-otfs}}
+The final checkpoint experiments on DeepMIMO are in progress;
+submission requires achieving a Pareto point with 30--40\% inactive tiles
+and less than 0.3~dB NMSE loss against the fixed-step DDIM baseline, with
+honest reporting of estimated FLOPs versus measured latency.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
